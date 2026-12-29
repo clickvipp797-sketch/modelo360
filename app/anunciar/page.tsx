@@ -67,7 +67,7 @@ export default function AnunciarPage() {
   const [planoSelecionado, setPlanoSelecionado] = useState({
     id: 'mensal',
     title: 'Plano VIP Mensal',
-    price: 50.00,
+    price: 50.0,
   });
 
   const loadMetricsAndReviews = async (currentProfileId: string) => {
@@ -121,8 +121,8 @@ export default function AnunciarPage() {
           city: profileData.city || 'São Paulo',
           category: profileData.category || 'Acompanhantes',
           gender: profileData.gender || 'Mulheres',
-          price: profileData.price || '',
-          age: profileData.age || '',
+          price: profileData.price ? String(profileData.price) : '',
+          age: profileData.age ? String(profileData.age) : '',
           whatsapp: profileData.whatsapp || '',
           phone_call: profileData.phone_call || false,
           telegram: profileData.telegram || false,
@@ -223,13 +223,17 @@ export default function AnunciarPage() {
         const lon = position.coords.longitude;
 
         try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=14&addressdetails=1`);
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=14&addressdetails=1`
+          );
           const data = await res.json();
           if (data && data.address) {
-            const detectedCity = data.address.city || data.address.town || data.address.municipality || 'São Paulo';
-            const detectedNeighborhood = data.address.suburb || data.address.neighbourhood || data.address.residential || '';
+            const detectedCity =
+              data.address.city || data.address.town || data.address.municipality || 'São Paulo';
+            const detectedNeighborhood =
+              data.address.suburb || data.address.neighbourhood || data.address.residential || '';
 
-            setFormData(prev => ({
+            setFormData((prev) => ({
               ...prev,
               city: detectedCity,
               neighborhood: detectedNeighborhood || prev.neighborhood,
@@ -238,13 +242,13 @@ export default function AnunciarPage() {
             }));
             alert('Localização e coordenadas detectadas com sucesso.');
           }
-        } catch (e) {
+        } catch {
           alert('Não foi possível obter o endereço exato.');
         } finally {
           setDetectingLocation(false);
         }
       },
-      (error) => {
+      () => {
         setDetectingLocation(false);
         alert('Permissão de localização negada ou indisponível.');
       },
@@ -317,7 +321,9 @@ export default function AnunciarPage() {
       video.onloadedmetadata = () => {
         window.URL.revokeObjectURL(video.src);
         if (video.duration > 15.5) {
-          alert(`O vídeo "${file.name}" tem ${Math.round(video.duration)} segundos. O limite máximo é de 15 segundos.`);
+          alert(
+            `O vídeo "${file.name}" tem ${Math.round(video.duration)} segundos. O limite máximo é de 15 segundos.`
+          );
           resolve(false);
         } else {
           resolve(true);
@@ -343,7 +349,7 @@ export default function AnunciarPage() {
       try {
         const fileHash = await getFileHash(file);
         const isAlreadyUploaded = newPhotos.some(
-          url => url.includes(fileHash) || url.includes(file.name.replace(/\s+/g, '-'))
+          (url) => url.includes(fileHash) || url.includes(file.name.replace(/\s+/g, '-'))
         );
 
         if (isAlreadyUploaded) {
@@ -459,7 +465,11 @@ export default function AnunciarPage() {
         last_seen_at: new Date().toISOString(),
       };
 
-      const { data, error } = await supabase.from('profiles').upsert(payload, { onConflict: 'user_id' }).select().single();
+      const { data, error } = await supabase
+        .from('profiles')
+        .upsert(payload, { onConflict: 'user_id' })
+        .select()
+        .single();
 
       if (error) {
         alert('Erro ao guardar perfil: ' + error.message);
@@ -470,7 +480,7 @@ export default function AnunciarPage() {
         }
         alert('Perfil e mídias guardados com sucesso no Modelo 360.');
       }
-    } catch (err) {
+    } catch {
       alert('Erro de conexão com a base de dados.');
     } finally {
       setSaving(false);
@@ -497,7 +507,7 @@ export default function AnunciarPage() {
         body: JSON.stringify({
           title: planoSelecionado.title,
           price: planoSelecionado.price,
-          profileId: profileId,
+          profileId,
         }),
       });
 
@@ -511,7 +521,7 @@ export default function AnunciarPage() {
       } else {
         alert('Erro ao gerar link de pagamento: ' + (data.error || 'Erro desconhecido'));
       }
-    } catch (err) {
+    } catch {
       alert('Erro de conexão com o servidor de pagamentos.');
     } finally {
       setPaying(false);
@@ -552,7 +562,7 @@ export default function AnunciarPage() {
 
       alert('Perfil ativado com 30 dias grátis no Modelo 360.');
       router.push('/');
-    } catch (err) {
+    } catch {
       alert('Erro de conexão ao ativar os 30 dias grátis.');
       setPaying(false);
     }
@@ -569,8 +579,6 @@ export default function AnunciarPage() {
   return (
     <main className="min-h-screen bg-zinc-950 text-white p-6">
       <div className="max-w-4xl mx-auto space-y-6">
-
-        {/* HEADER MODELO 360 */}
         <header className="flex items-center justify-between border-b border-zinc-800 pb-4">
           <Link href="/" className="flex items-center gap-2 group">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-600 via-red-600 to-amber-500 flex items-center justify-center text-white font-black text-xs shadow-md shadow-rose-600/30">
@@ -600,11 +608,12 @@ export default function AnunciarPage() {
           </div>
         </header>
 
-        {/* CLIQUES, ATENDIMENTOS REALIZADOS E AVALIAÇÕES */}
         <section className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4 shadow-xl">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">Desempenho, Cliques e Atendimentos</h2>
+              <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">
+                Desempenho, Cliques e Atendimentos
+              </h2>
               <p className="text-xs text-zinc-400 mt-0.5">
                 Acompanhe cliques nos contatos, registre atendimentos realizados e aprove avaliações para o perfil.
               </p>
@@ -654,7 +663,9 @@ export default function AnunciarPage() {
                   <div key={rev.id} className="bg-zinc-950 border border-zinc-800 p-3.5 rounded-xl space-y-2">
                     <div className="flex flex-wrap justify-between items-center gap-2 text-xs">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-white">{rev.visitor_name || rev.reviewer_name || 'Cliente'}</span>
+                        <span className="font-bold text-white">
+                          {rev.visitor_name || rev.reviewer_name || 'Cliente'}
+                        </span>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             rev.status === 'approved'
@@ -671,7 +682,9 @@ export default function AnunciarPage() {
                             : 'Pendente'}
                         </span>
                       </div>
-                      <span className="text-amber-400 font-bold">{'★'.repeat(rev.rating)} ({rev.rating}/5)</span>
+                      <span className="text-amber-400 font-bold">
+                        {'★'.repeat(rev.rating)} ({rev.rating}/5)
+                      </span>
                     </div>
 
                     <p className="text-xs text-zinc-300">{rev.comment}</p>
@@ -719,12 +732,18 @@ export default function AnunciarPage() {
           </div>
 
           <form onSubmit={handleSalvarAnuncio} className="space-y-6 border-b border-zinc-800 pb-8">
-
-            {/* GESTÃO DE FOTOS E VÍDEOS */}
             <div className="space-y-4 bg-zinc-950 p-4 rounded-xl border border-zinc-800">
               <div className="flex justify-between items-center">
-                <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">Fotos e Vídeos (Mínimo 5 obrigatórios)</h2>
-                <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${formData.photos.length >= 5 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-rose-950 text-rose-400 border border-rose-800'}`}>
+                <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">
+                  Fotos e Vídeos (Mínimo 5 obrigatórios)
+                </h2>
+                <span
+                  className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                    formData.photos.length >= 5
+                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                      : 'bg-rose-950 text-rose-400 border border-rose-800'
+                  }`}
+                >
                   {formData.photos.length} / 5 enviados
                 </span>
               </div>
@@ -732,7 +751,10 @@ export default function AnunciarPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
                 {formData.photos.map((url, idx) => (
-                  <div key={idx} className="relative group aspect-square bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+                  <div
+                    key={idx}
+                    className="relative group aspect-square bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden"
+                  >
                     {url.includes('.mp4') || url.includes('.mov') || url.includes('video') ? (
                       <video src={url} className="w-full h-full object-cover" muted />
                     ) : (
@@ -750,16 +772,26 @@ export default function AnunciarPage() {
 
                 <label className="border-2 border-dashed border-zinc-800 hover:border-rose-600 rounded-xl aspect-square flex flex-col items-center justify-center cursor-pointer transition bg-zinc-900/50">
                   <span className="text-2xl text-zinc-500">+</span>
-                  <span className="text-[10px] text-zinc-400 mt-1 text-center px-1">{uploadingMedia ? 'A processar...' : 'Adicionar Mídia'}</span>
-                  <input type="file" accept="image/*,video/*" multiple onChange={handleUploadMedia} className="hidden" disabled={uploadingMedia} />
+                  <span className="text-[10px] text-zinc-400 mt-1 text-center px-1">
+                    {uploadingMedia ? 'A processar...' : 'Adicionar Mídia'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*,video/*"
+                    multiple
+                    onChange={handleUploadMedia}
+                    className="hidden"
+                    disabled={uploadingMedia}
+                  />
                 </label>
               </div>
             </div>
 
-            {/* Informações Principais & Geolocalização */}
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">Informações Principais & Localização</h2>
+                <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">
+                  Informações Principais & Localização
+                </h2>
                 <button
                   type="button"
                   onClick={handleDetectLocation}
@@ -825,11 +857,49 @@ export default function AnunciarPage() {
                   />
                 </div>
               </div>
-            </div>
 
-            {/* Contato */}
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">Meios de Contato</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1.5">Categoria / Perfil *</label>
+                  <div className="flex flex-wrap gap-2">
+                    {['Mulheres', 'Homens', 'Trans'].map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, gender: g })}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                          formData.gender === g
+                            ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-lg shadow-rose-600/25'
+                            : 'bg-zinc-950 text-zinc-400 border border-zinc-800 hover:border-zinc-700'
+                        }`}
+                      >
+                        {g}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1.5">Tipo de Serviço *</label>
+                  <div className="flex flex-wrap gap-2">
+                    {['Acompanhantes', 'Massagens', 'Videochamadas'].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, category: c })}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                          formData.category === c
+                            ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-lg shadow-rose-600/25'
+                            : 'bg-zinc-950 text-zinc-400 border border-zinc-800 hover:border-zinc-700'
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">WhatsApp</label>
@@ -841,148 +911,127 @@ export default function AnunciarPage() {
                     className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
                   />
                 </div>
-                <div className="flex items-center gap-6 pt-5">
-                  <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-                    <input type="checkbox" checked={formData.phone_call} onChange={(e) => setFormData({ ...formData, phone_call: e.target.checked })} className="accent-rose-600" /> Ligação
-                  </label>
-                  <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-                    <input type="checkbox" checked={formData.telegram} onChange={(e) => setFormData({ ...formData, telegram: e.target.checked })} className="accent-rose-600" /> Telegram
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* Atendimento a */}
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">Atendimento a</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <label className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-950 border border-zinc-800 p-3 rounded-xl cursor-pointer">
-                  <input type="checkbox" checked={formData.atende_homens} onChange={(e) => setFormData({ ...formData, atende_homens: e.target.checked })} className="accent-rose-600" /> Homens
-                </label>
-                <label className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-950 border border-zinc-800 p-3 rounded-xl cursor-pointer">
-                  <input type="checkbox" checked={formData.atende_mulheres} onChange={(e) => setFormData({ ...formData, atende_mulheres: e.target.checked })} className="accent-rose-600" /> Mulheres
-                </label>
-                <label className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-950 border border-zinc-800 p-3 rounded-xl cursor-pointer">
-                  <input type="checkbox" checked={formData.atende_casais} onChange={(e) => setFormData({ ...formData, atende_casais: e.target.checked })} className="accent-rose-600" /> Casais
-                </label>
-                <label className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-950 border border-zinc-800 p-3 rounded-xl cursor-pointer">
-                  <input type="checkbox" checked={formData.atende_deficientes} onChange={(e) => setFormData({ ...formData, atende_deficientes: e.target.checked })} className="accent-rose-600" /> Deficientes Físicos
-                </label>
-              </div>
-            </div>
-
-            {/* Selos & Aparência */}
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">Aparência e Selos</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <label className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-950 border border-zinc-800 p-3 rounded-xl cursor-pointer">
-                  <input type="checkbox" checked={formData.verified_photos} onChange={(e) => setFormData({ ...formData, verified_photos: e.target.checked })} className="accent-rose-600" /> Fotos Verificadas
-                </label>
-                <label className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-950 border border-zinc-800 p-3 rounded-xl cursor-pointer">
-                  <input type="checkbox" checked={formData.visible_face} onChange={(e) => setFormData({ ...formData, visible_face: e.target.checked })} className="accent-rose-600" /> Rosto Visível
-                </label>
-                <label className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-950 border border-zinc-800 p-3 rounded-xl cursor-pointer">
-                  <input type="checkbox" checked={formData.with_video} onChange={(e) => setFormData({ ...formData, with_video: e.target.checked })} className="accent-rose-600" /> Com Vídeo
-                </label>
-                <label className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-950 border border-zinc-800 p-3 rounded-xl cursor-pointer">
-                  <input type="checkbox" checked={formData.with_audio} onChange={(e) => setFormData({ ...formData, with_audio: e.target.checked })} className="accent-rose-600" /> Com Áudio
-                </label>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">Etnia</label>
-                  <select value={formData.etnia} onChange={(e) => setFormData({ ...formData, etnia: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white">
-                    <option value="Brancas">Brancas</option>
-                    <option value="Latinas">Latinas</option>
-                    <option value="Mulatas">Mulatas</option>
-                    <option value="Negras">Negras</option>
-                    <option value="Orientais">Orientais</option>
-                  </select>
+                  <input
+                    type="text"
+                    value={formData.etnia}
+                    onChange={(e) => setFormData({ ...formData, etnia: e.target.value })}
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">Cabelo</label>
-                  <select value={formData.cabelo} onChange={(e) => setFormData({ ...formData, cabelo: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white">
-                    <option value="Morenas">Morenas</option>
-                    <option value="Loiras">Loiras</option>
-                    <option value="Ruivas">Ruivas</option>
-                    <option value="Pretos">Pretos</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Estatura</label>
-                  <select value={formData.estatura} onChange={(e) => setFormData({ ...formData, estatura: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white">
-                    <option value="Altas">Altas</option>
-                    <option value="Mignon">Mignon</option>
-                  </select>
+                  <input
+                    type="text"
+                    value={formData.cabelo}
+                    onChange={(e) => setFormData({ ...formData, cabelo: e.target.value })}
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
+                  />
                 </div>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-xs text-zinc-400 mb-1">Biografia / Descrição Detalhada</label>
-              <textarea
-                value={formData.bio}
-                onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                rows={4}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-xs text-white focus:outline-none focus:border-rose-600"
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">Estatura</label>
+                  <input
+                    type="text"
+                    value={formData.estatura}
+                    onChange={(e) => setFormData({ ...formData, estatura: e.target.value })}
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">Corpo</label>
+                  <input
+                    type="text"
+                    value={formData.corpo}
+                    onChange={(e) => setFormData({ ...formData, corpo: e.target.value })}
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Sobre o Atendimento</label>
+                <textarea
+                  rows={4}
+                  value={formData.bio}
+                  onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-4 text-xs text-zinc-300">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.atende_homens}
+                    onChange={(e) => setFormData({ ...formData, atende_homens: e.target.checked })}
+                  />
+                  Homens
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.atende_mulheres}
+                    onChange={(e) => setFormData({ ...formData, atende_mulheres: e.target.checked })}
+                  />
+                  Mulheres
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.atende_casais}
+                    onChange={(e) => setFormData({ ...formData, atende_casais: e.target.checked })}
+                  />
+                  Casais
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.atende_deficientes}
+                    onChange={(e) => setFormData({ ...formData, atende_deficientes: e.target.checked })}
+                  />
+                  Deficientes Físicos
+                </label>
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-zinc-800 px-6 py-3 text-xs font-bold text-white hover:bg-zinc-700 transition cursor-pointer"
+              className="w-full bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 py-3.5 rounded-xl text-xs font-bold text-white transition cursor-pointer disabled:opacity-50 shadow-lg shadow-rose-600/25"
             >
-              {saving ? 'A guardar...' : 'Guardar Informações e Mídias'}
+              {saving ? 'A guardar...' : 'Guardar Perfil e Mídias'}
             </button>
           </form>
 
-          {/* Pagamento */}
           <div className="space-y-4">
-            <h2 className="text-sm font-bold text-white">Ativação de Destaque (PIX e Cartão)</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div onClick={() => setPlanoSelecionado({ id: 'semanal', title: 'Plano VIP Semanal', price: 20.00 })} className={`cursor-pointer border rounded-xl p-4 transition ${planoSelecionado.id === 'semanal' ? 'border-rose-600 bg-rose-950/20' : 'border-zinc-800 bg-zinc-950'}`}>
-                <h3 className="text-xs font-bold text-zinc-400 uppercase">Semanal</h3>
-                <p className="text-xl font-black text-white mt-2">R$ 20,00</p>
-              </div>
-              <div onClick={() => setPlanoSelecionado({ id: 'quinzenal', title: 'Plano VIP Quinzenal', price: 35.00 })} className={`cursor-pointer border rounded-xl p-4 transition ${planoSelecionado.id === 'quinzenal' ? 'border-rose-600 bg-rose-950/20' : 'border-zinc-800 bg-zinc-950'}`}>
-                <h3 className="text-xs font-bold text-zinc-400 uppercase">Quinzenal</h3>
-                <p className="text-xl font-black text-white mt-2">R$ 35,00</p>
-              </div>
-              <div onClick={() => setPlanoSelecionado({ id: 'mensal', title: 'Plano VIP Mensal', price: 50.00 })} className={`cursor-pointer border rounded-xl p-4 transition ${planoSelecionado.id === 'mensal' ? 'border-rose-600 bg-rose-950/20' : 'border-zinc-800 bg-zinc-950'}`}>
-                <h3 className="text-xs font-bold text-zinc-400 uppercase">Mensal</h3>
-                <p className="text-xl font-black text-white mt-2">R$ 50,00</p>
-              </div>
-            </div>
-
-            <div className="bg-zinc-950 border border-zinc-800 p-6 rounded-xl space-y-4 mt-6">
-              <div className="flex justify-between items-center">
-                <div>
-                  <h3 className="text-sm font-bold text-white">{planoSelecionado.title}</h3>
-                  <p className="text-xs text-zinc-400">Ativação via Mercado Pago (PIX ou Cartão).</p>
-                </div>
-                <div className="text-right">
-                  <span className="text-lg font-black text-emerald-400">R$ {planoSelecionado.price.toFixed(2).replace('.', ',')}</span>
-                </div>
-              </div>
-
+            <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">Ativação do Anúncio</h2>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setPlanoSelecionado({ id: 'mensal', title: 'Plano VIP Mensal', price: 50.0 })}
+                className="bg-zinc-950 border border-zinc-800 hover:border-rose-600 px-4 py-3 rounded-xl text-xs font-bold cursor-pointer"
+              >
+                Plano VIP Mensal — R$ 50,00
+              </button>
               <button
                 type="button"
                 onClick={handlePagarPlano}
                 disabled={paying}
-                className="w-full rounded-xl bg-emerald-600 py-3.5 text-xs font-bold text-white hover:bg-emerald-500 transition cursor-pointer disabled:opacity-50 shadow-lg shadow-emerald-600/20"
+                className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-5 py-3 rounded-xl text-xs font-bold text-white cursor-pointer"
               >
-                {paying ? 'A abrir checkout...' : `Pagar ${planoSelecionado.title} com PIX ou Cartão`}
+                {paying ? 'A processar...' : 'Pagar Plano'}
               </button>
-
               <button
                 type="button"
                 onClick={handleAtivar30DiasGratis}
                 disabled={paying}
-                className="w-full rounded-xl bg-zinc-800 py-3 text-xs font-bold text-zinc-200 hover:bg-zinc-700 hover:text-white transition cursor-pointer disabled:opacity-50"
+                className="bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 px-5 py-3 rounded-xl text-xs font-bold text-white cursor-pointer"
               >
-                {paying ? 'A ativar 30 dias grátis...' : 'Ativar 30 Dias Grátis'}
+                Ativar 30 Dias Grátis
               </button>
             </div>
           </div>
