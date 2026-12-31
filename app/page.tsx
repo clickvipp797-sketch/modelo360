@@ -26,7 +26,7 @@ export default function HomePage() {
   const [cookiesAccepted, setCookiesAccepted] = useState(true);
 
   const [selectedGender, setSelectedGender] = useState('Mulheres');
-  const [selectedCategory, setSelectedCategory] = useState('Acompanhantes');
+  const [selectedCategory, setSelectedCategory] = useState('Massagens');
   const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [userLocationName, setUserLocationName] = useState<{ city: string; neighborhood: string } | null>(null);
 
@@ -69,7 +69,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchProfiles();
-  }, [selectedGender, selectedCategory, userCoords]);
+  }, [selectedGender, selectedCategory]);
 
   const handleConfirmAge = () => {
     localStorage.setItem('modelo360_adult_confirmed', 'true');
@@ -125,7 +125,10 @@ export default function HomePage() {
 
   const fetchProfiles = async () => {
     setLoading(true);
-    let query = supabase.from('profiles').select('*');
+    let query = supabase
+      .from('profiles')
+      .select('id, artistic_name, neighborhood, city, price, photos, latitude, longitude, last_seen_at')
+      .limit(24);
 
     if (selectedGender) query = query.eq('gender', selectedGender);
     if (selectedCategory) query = query.eq('category', selectedCategory);
@@ -143,7 +146,7 @@ export default function HomePage() {
 
       {/* 1. MODAL 18+ */}
       {!isAdultConfirmed && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
           <div className="bg-zinc-900 border border-zinc-800 max-w-md w-full rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-2xl">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-600 to-amber-500 mx-auto flex items-center justify-center text-white font-black text-xl shadow-lg shadow-rose-600/30">
               18+
@@ -188,7 +191,7 @@ export default function HomePage() {
       )}
 
       {/* CABEÇALHO */}
-      <header className="max-w-6xl mx-auto flex items-center justify-between px-4 py-6 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-30">
+      <header className="max-w-6xl mx-auto flex items-center justify-between px-4 py-6 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-sm sticky top-0 z-30">
         <Link href="/" className="flex items-center gap-2 group">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 via-red-600 to-amber-500 flex items-center justify-center text-white font-black text-sm shadow-lg shadow-rose-600/30">
             360
@@ -261,7 +264,7 @@ export default function HomePage() {
         </div>
 
         <div className="flex flex-wrap gap-2 border-b border-zinc-800 pb-4">
-          {['Acompanhantes', 'Massagens', 'Videochamadas'].map((c) => (
+          {['Massagens', 'Acompanhantes', 'Videochamadas'].map((c) => (
             <button
               key={c}
               onClick={() => setSelectedCategory(c)}
@@ -307,6 +310,8 @@ export default function HomePage() {
                     <img
                       src={capaFoto}
                       alt={profile.artistic_name || 'Anunciante'}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                     />
 
