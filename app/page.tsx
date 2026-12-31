@@ -68,10 +68,8 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (isAdultConfirmed) {
-      fetchProfiles();
-    }
-  }, [selectedGender, selectedCategory, userCoords, isAdultConfirmed]);
+    fetchProfiles();
+  }, [selectedGender, selectedCategory, userCoords]);
 
   const handleConfirmAge = () => {
     localStorage.setItem('modelo360_adult_confirmed', 'true');
@@ -237,8 +235,17 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* FILTROS */}
+      {/* FILTROS E TÍTULO SEO */}
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
+        <div className="space-y-1">
+          <h1 className="text-lg sm:text-xl font-extrabold text-white">
+            Acompanhantes e Massagens em Osasco e Região
+          </h1>
+          <p className="text-xs text-zinc-400">
+            Encontre acompanhantes, massagistas e massagem relaxante, tântrica ou nuru em Osasco, Barueri e São Paulo. Perfis verificados com fotos reais e contato direto pelo WhatsApp.
+          </p>
+        </div>
+
         <div className="flex flex-wrap gap-2">
           {['Mulheres', 'Homens', 'Trans'].map((g) => (
             <button
