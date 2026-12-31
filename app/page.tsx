@@ -17,6 +17,91 @@ interface Profile {
   last_seen_at?: string;
 }
 
+interface ProfileGridProps {
+  items: Profile[];
+  emptyMessage: string;
+  userCoords: { lat: number; lon: number } | null;
+  calculateDistance: (lat1: number, lon1: number, lat2: number, lon2: number) => number;
+}
+
+function ProfileGrid({ items, emptyMessage, userCoords, calculateDistance }: ProfileGridProps) {
+  if (items.length === 0) {
+    return (
+      <div className="text-center py-12 bg-zinc-900/40 border border-zinc-800 rounded-2xl">
+        <p className="text-sm font-bold text-zinc-300">{emptyMessage}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+      {items.map((profile) => {
+        const capaFoto =
+          profile.photos?.[0] ||
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=600';
+
+        const isOnline = profile.last_seen_at
+          ? new Date().getTime() - new Date(profile.last_seen_at).getTime() < 5 * 60 * 1000
+          : false;
+
+        let distanciaKm = null;
+        if (userCoords && profile.latitude && profile.longitude) {
+          distanciaKm = calculateDistance(
+            userCoords.lat,
+            userCoords.lon,
+            profile.latitude,
+            profile.longitude
+          );
+        }
+
+        return (
+          <Link
+            key={profile.id}
+            href={`/perfil/${profile.id}`}
+            className="group bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg hover:border-rose-600 transition flex flex-col relative"
+          >
+            <div className="aspect-[3/4] w-full bg-zinc-950 overflow-hidden relative">
+              <img
+                src={capaFoto}
+                alt={profile.artistic_name || 'Anunciante'}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+
+              {isOnline && (
+                <div className="absolute top-2 right-2 bg-emerald-500/90 backdrop-blur-md px-2 py-0.5 rounded-full text-[9px] font-extrabold text-white flex items-center gap-1 shadow-lg shadow-emerald-500/30 animate-pulse">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white"></span> ONLINE
+                </div>
+              )}
+
+              {profile.price && (
+                <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-400 border border-zinc-800">
+                  R$ {profile.price} / h
+                </div>
+              )}
+            </div>
+
+            <div className="p-3 flex flex-col justify-between flex-grow">
+              <div>
+                <h3 className="text-xs font-bold text-white truncate">
+                  {profile.artistic_name || 'Sem Nome'}
+                </h3>
+                <p className="text-[10px] text-zinc-400 truncate mt-0.5 flex items-center justify-between">
+                  <span>📍 {profile.neighborhood || 'Centro'}</span>
+                  {distanciaKm !== null && (
+                    <span className="text-rose-400 font-semibold">{distanciaKm} km de você</span>
+                  )}
+                </p>
+              </div>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function HomePage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,7 +111,7 @@ export default function HomePage() {
   const [cookiesAccepted, setCookiesAccepted] = useState(true);
 
   const [selectedGender, setSelectedGender] = useState('Mulheres');
-  const [selectedCategory, setSelectedCategory] = useState('Massagens');
+  const [activeSection, setActiveSection] = useState<'todos' | 'acompanhantes' | 'massagens'>('todos');
   const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [userLocationName, setUserLocationName] = useState<{ city: string; neighborhood: string } | null>(null);
 
@@ -69,7 +154,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchProfiles();
-  }, [selectedGender, selectedCategory]);
+  }, [selectedGender]);
 
   const handleConfirmAge = () => {
     localStorage.setItem('modelo360_adult_confirmed', 'true');
@@ -92,11 +177,14 @@ export default function HomePage() {
           setUserCoords({ lat, lon });
 
           try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=14&addressdetails=1`);
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=14&addressdetails=1`
+            );
             const data = await res.json();
             if (data && data.address) {
               const city = data.address.city || data.address.town || data.address.municipality || 'São Paulo';
-              const neighborhood = data.address.suburb || data.address.neighbourhood || data.address.residential || '';
+              const neighborhood =
+                data.address.suburb || data.address.neighbourhood || data.address.residential || '';
               setUserLocationName({ city, neighborhood });
             }
           } catch (e) {
@@ -117,8 +205,10 @@ export default function HomePage() {
     const dLon = (lon2 - lon1) * (Math.PI / 180);
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      Math.cos(lat1 * (Math.PI / 180)) *
+        Math.cos(lat2 * (Math.PI / 180)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return Math.round(R * c);
   };
@@ -127,11 +217,10 @@ export default function HomePage() {
     setLoading(true);
     let query = supabase
       .from('profiles')
-      .select('id, artistic_name, neighborhood, city, price, photos, latitude, longitude, last_seen_at')
-      .limit(24);
+      .select('id, artistic_name, neighborhood, city, price, gender, category, photos, latitude, longitude, last_seen_at')
+      .limit(60);
 
     if (selectedGender) query = query.eq('gender', selectedGender);
-    if (selectedCategory) query = query.eq('category', selectedCategory);
 
     const { data, error } = await query.order('created_at', { ascending: false });
 
@@ -141,9 +230,20 @@ export default function HomePage() {
     setLoading(false);
   };
 
+  const scrollToSection = (section: 'todos' | 'acompanhantes' | 'massagens', elementId?: string) => {
+    setActiveSection(section);
+    if (elementId) {
+      const el = document.getElementById(elementId);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const acompanhantes = profiles.filter((p) => p.category === 'Acompanhantes');
+  const massagistas = profiles.filter((p) => p.category === 'Massagens');
+  const videochamadas = profiles.filter((p) => p.category === 'Videochamadas');
+
   return (
     <main className="min-h-screen bg-zinc-950 text-white pb-16 relative">
-
       {/* 1. MODAL 18+ */}
       {!isAdultConfirmed && (
         <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
@@ -202,7 +302,8 @@ export default function HomePage() {
             </span>
             {userLocationName && (
               <span className="text-[9px] text-emerald-400 font-semibold tracking-wide flex items-center gap-1">
-                📍 {userLocationName.neighborhood ? `${userLocationName.neighborhood}, ` : ''}{userLocationName.city}
+                📍 {userLocationName.neighborhood ? `${userLocationName.neighborhood}, ` : ''}
+                {userLocationName.city}
               </span>
             )}
           </div>
@@ -212,7 +313,10 @@ export default function HomePage() {
           {user ? (
             <>
               <span className="hidden sm:inline text-xs text-zinc-400 truncate max-w-[180px]">{user.email}</span>
-              <Link href="/anunciar" className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 px-4 py-2 rounded-xl text-xs font-bold transition text-white shadow-lg shadow-rose-600/25">
+              <Link
+                href="/anunciar"
+                className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 px-4 py-2 rounded-xl text-xs font-bold transition text-white shadow-lg shadow-rose-600/25"
+              >
                 Meu Painel
               </Link>
               <button
@@ -227,10 +331,16 @@ export default function HomePage() {
             </>
           ) : (
             <>
-              <Link href="/login" className="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 px-4 py-2 rounded-xl text-xs font-bold transition text-zinc-300 hover:text-white">
+              <Link
+                href="/login"
+                className="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 px-4 py-2 rounded-xl text-xs font-bold transition text-zinc-300 hover:text-white"
+              >
                 Entrar
               </Link>
-              <Link href="/anunciar" className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 px-4 py-2 rounded-xl text-xs font-bold transition text-white shadow-lg shadow-rose-600/25">
+              <Link
+                href="/anunciar"
+                className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 px-4 py-2 rounded-xl text-xs font-bold transition text-white shadow-lg shadow-rose-600/25"
+              >
                 Anunciar 360
               </Link>
             </>
@@ -238,14 +348,14 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* FILTROS E TÍTULO SEO */}
+      {/* FILTROS, ATALHOS DE SEÇÃO E TÍTULO SEO */}
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
         <div className="space-y-1">
           <h1 className="text-lg sm:text-xl font-extrabold text-white">
             Acompanhantes e Massagens em Osasco e Região
           </h1>
           <p className="text-xs text-zinc-400">
-            Encontre acompanhantes, massagistas e massagem relaxante, tântrica ou nuru em Osasco, Barueri e São Paulo. Perfis verificados com fotos reais e contato direto pelo WhatsApp.
+            Veja acompanhantes e massagistas na mesma página em Osasco, Barueri e São Paulo. Perfis verificados com fotos reais e contato direto pelo WhatsApp.
           </p>
         </div>
 
@@ -255,7 +365,9 @@ export default function HomePage() {
               key={g}
               onClick={() => setSelectedGender(g)}
               className={`px-5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                selectedGender === g ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-lg shadow-rose-600/25' : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-zinc-700'
+                selectedGender === g
+                  ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-lg shadow-rose-600/25'
+                  : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-zinc-700'
               }`}
             >
               {g}
@@ -264,85 +376,92 @@ export default function HomePage() {
         </div>
 
         <div className="flex flex-wrap gap-2 border-b border-zinc-800 pb-4">
-          {['Massagens', 'Acompanhantes', 'Videochamadas'].map((c) => (
-            <button
-              key={c}
-              onClick={() => setSelectedCategory(c)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
-                selectedCategory === c ? 'text-rose-500 font-bold border-b-2 border-rose-600 bg-rose-500/10' : 'text-zinc-400 hover:text-white'
-              }`}
-            >
-              {c}
-            </button>
-          ))}
+          <button
+            onClick={() => scrollToSection('todos')}
+            className={`px-4 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+              activeSection === 'todos'
+                ? 'text-rose-500 font-bold border-b-2 border-rose-600 bg-rose-500/10'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            Todos na Página
+          </button>
+          <button
+            onClick={() => scrollToSection('acompanhantes', 'secao-acompanhantes')}
+            className={`px-4 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+              activeSection === 'acompanhantes'
+                ? 'text-rose-500 font-bold border-b-2 border-rose-600 bg-rose-500/10'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            Acompanhantes ({acompanhantes.length})
+          </button>
+          <button
+            onClick={() => scrollToSection('massagens', 'secao-massagistas')}
+            className={`px-4 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+              activeSection === 'massagens'
+                ? 'text-rose-500 font-bold border-b-2 border-rose-600 bg-rose-500/10'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            Massagistas ({massagistas.length})
+          </button>
         </div>
       </div>
 
-      {/* VITRINE */}
-      <div className="max-w-6xl mx-auto px-4">
+      {/* VITRINE UNIFICADA: ACOMPANHANTES EM CIMA, MASSAGISTAS EMBAIXO */}
+      <div className="max-w-6xl mx-auto px-4 space-y-12">
         {loading ? (
           <div className="text-center py-20 text-zinc-500 text-xs">A carregar anúncios...</div>
-        ) : profiles.length === 0 ? (
-          <div className="text-center py-20 bg-zinc-900/40 border border-zinc-800 rounded-2xl space-y-3">
-            <p className="text-sm font-bold text-zinc-300">Nenhum anúncio encontrado nesta categoria.</p>
-          </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {profiles.map((profile) => {
-              const capaFoto = profile.photos?.[0] || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=600';
+          <>
+            <section id="secao-acompanhantes" className="scroll-mt-28 space-y-4">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-2">
+                <h2 className="text-base sm:text-lg font-extrabold text-white">
+                  Acompanhantes
+                </h2>
+                <span className="text-[11px] text-zinc-400">{acompanhantes.length} perfis</span>
+              </div>
+              <ProfileGrid
+                items={acompanhantes}
+                emptyMessage="Nenhum perfil de acompanhante encontrado para este filtro."
+                userCoords={userCoords}
+                calculateDistance={calculateDistance}
+              />
+            </section>
 
-              const isOnline = profile.last_seen_at
-                ? (new Date().getTime() - new Date(profile.last_seen_at).getTime()) < 5 * 60 * 1000
-                : false;
+            <section id="secao-massagistas" className="scroll-mt-28 space-y-4">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-2">
+                <h2 className="text-base sm:text-lg font-extrabold text-white">
+                  Massagistas
+                </h2>
+                <span className="text-[11px] text-zinc-400">{massagistas.length} perfis</span>
+              </div>
+              <ProfileGrid
+                items={massagistas}
+                emptyMessage="Nenhum perfil de massagista encontrado para este filtro."
+                userCoords={userCoords}
+                calculateDistance={calculateDistance}
+              />
+            </section>
 
-              let distanciaKm = null;
-              if (userCoords && profile.latitude && profile.longitude) {
-                distanciaKm = calculateDistance(userCoords.lat, userCoords.lon, profile.latitude, profile.longitude);
-              }
-
-              return (
-                <Link
-                  key={profile.id}
-                  href={`/perfil/${profile.id}`}
-                  className="group bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg hover:border-rose-600 transition flex flex-col relative"
-                >
-                  <div className="aspect-[3/4] w-full bg-zinc-950 overflow-hidden relative">
-                    <img
-                      src={capaFoto}
-                      alt={profile.artistic_name || 'Anunciante'}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                    />
-
-                    {isOnline && (
-                      <div className="absolute top-2 right-2 bg-emerald-500/90 backdrop-blur-md px-2 py-0.5 rounded-full text-[9px] font-extrabold text-white flex items-center gap-1 shadow-lg shadow-emerald-500/30 animate-pulse">
-                        <span className="w-1.5 h-1.5 rounded-full bg-white"></span> ONLINE
-                      </div>
-                    )}
-
-                    {profile.price && (
-                      <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-400 border border-zinc-800">
-                        R$ {profile.price} / h
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-3 flex flex-col justify-between flex-grow">
-                    <div>
-                      <h3 className="text-xs font-bold text-white truncate">{profile.artistic_name || 'Sem Nome'}</h3>
-                      <p className="text-[10px] text-zinc-400 truncate mt-0.5 flex items-center justify-between">
-                        <span>📍 {profile.neighborhood || 'Centro'}</span>
-                        {distanciaKm !== null && (
-                          <span className="text-rose-400 font-semibold">{distanciaKm} km de você</span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+            {videochamadas.length > 0 && (
+              <section id="secao-videochamadas" className="scroll-mt-28 space-y-4">
+                <div className="flex items-center justify-between border-b border-zinc-800/80 pb-2">
+                  <h2 className="text-base sm:text-lg font-extrabold text-white">
+                    Videochamadas
+                  </h2>
+                  <span className="text-[11px] text-zinc-400">{videochamadas.length} perfis</span>
+                </div>
+                <ProfileGrid
+                  items={videochamadas}
+                  emptyMessage="Nenhum perfil de videochamada encontrado."
+                  userCoords={userCoords}
+                  calculateDistance={calculateDistance}
+                />
+              </section>
+            )}
+          </>
         )}
       </div>
 
