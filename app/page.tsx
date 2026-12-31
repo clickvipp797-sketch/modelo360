@@ -340,6 +340,45 @@ export default function HomePage() {
           </div>
         )}
       </div>
+
+      {/* SEÇÃO SEO INSTITUCIONAL */}
+      <section className="max-w-6xl mx-auto px-4 pt-16 mt-12 border-t border-zinc-800/80 text-zinc-400 space-y-6 text-xs sm:text-sm leading-relaxed">
+        <div className="space-y-2">
+          <h2 className="text-base sm:text-lg font-extrabold text-white">
+            Model 360 — Acompanhantes e Massagens com Segurança e Discrição
+          </h2>
+          <p>
+            O <strong className="text-zinc-200">Model 360</strong> é uma plataforma moderna de acompanhantes e massagens, referência para quem busca uma experiência segura, respeitosa e de alta qualidade. Com anúncios de acompanhantes e massagistas em Osasco, São Paulo e região, nosso catálogo se destaca por oferecer um ambiente confiável e verificado, garantindo autenticidade, fotos reais e contato direto pelo WhatsApp.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-sm sm:text-base font-bold text-zinc-200">
+            Diversidade e Respeito como Prioridade
+          </h3>
+          <p>
+            Aqui no Model 360, celebramos a diversidade e prezamos pelo respeito e pela dignidade de acompanhantes em Osasco, Barueri, Carapicuíba, São Paulo e em todo o Brasil. Se você busca acompanhantes ou massagem relaxante, tântrica ou nuru com total discrição, encontrará perfis selecionados disponíveis para atender às suas preferências.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-sm sm:text-base font-bold text-zinc-200">
+            Como chamar uma acompanhante?
+          </h3>
+          <p>
+            O Model 360 recomenda que todas as profissionais sejam chamadas de acompanhantes ou massagistas. Acreditamos que expressões pejorativas não representam o profissionalismo do segmento. Acompanhantes em São Paulo e em todo o Brasil merecem respeito e dignidade.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-sm sm:text-base font-bold text-zinc-200">
+            Anuncie com Confiança
+          </h3>
+          <p>
+            Se você deseja anunciar em uma plataforma de acompanhantes e massagens em Osasco, São Paulo e em outras regiões do país, o Model 360 oferece um espaço de destaque, credibilidade e autonomia total sobre o seu perfil. Venha fazer parte do Model 360!
+          </p>
+        </div>
+      </section>
     </main>
   );
 }
