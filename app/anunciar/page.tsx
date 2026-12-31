@@ -54,10 +54,10 @@ export default function AnunciarPage() {
     visible_face: false,
     with_video: false,
     with_audio: false,
-    etnia: 'Latinas',
-    cabelo: 'Morenas',
-    estatura: 'Altas',
-    corpo: 'Atlético',
+    etnia: 'Latina',
+    cabelo: 'Moreno',
+    estatura: 'Alta',
+    corpo: 'Escort',
     bio: '',
     photos: [] as string[],
     latitude: null as number | null,
@@ -134,10 +134,10 @@ export default function AnunciarPage() {
           visible_face: profileData.visible_face || false,
           with_video: profileData.with_video || false,
           with_audio: profileData.with_audio || false,
-          etnia: profileData.etnia || 'Latinas',
-          cabelo: profileData.cabelo || 'Morenas',
-          estatura: profileData.estatura || 'Altas',
-          corpo: profileData.corpo || 'Atlético',
+          etnia: profileData.etnia || 'Latina',
+          cabelo: profileData.cabelo || 'Moreno',
+          estatura: profileData.estatura || 'Alta',
+          corpo: profileData.corpo || 'Escort',
           bio: profileData.bio || '',
           photos: profileData.photos || [],
           latitude: profileData.latitude || null,
@@ -426,8 +426,8 @@ export default function AnunciarPage() {
       return;
     }
 
-    if (uniquePhotos.length < 5) {
-      alert(`É obrigatório enviar no mínimo 5 fotos ou vídeos únicos. Atualmente há ${uniquePhotos.length}.`);
+    if (uniquePhotos.length < 4) {
+      alert(`É obrigatório enviar no mínimo 4 fotos ou vídeos únicos. Atualmente há ${uniquePhotos.length}.`);
       return;
     }
 
@@ -494,8 +494,8 @@ export default function AnunciarPage() {
       alert('Preencha o Nome Artístico e guarde o perfil antes de pagar.');
       return;
     }
-    if (formData.photos.length < 5) {
-      alert('É obrigatório ter pelo menos 5 fotos ou vídeos carregados.');
+    if (formData.photos.length < 4) {
+      alert('É obrigatório ter pelo menos 4 fotos ou vídeos carregados.');
       return;
     }
 
@@ -535,8 +535,8 @@ export default function AnunciarPage() {
       alert('Preencha o Nome Artístico e guarde o perfil antes de ativar.');
       return;
     }
-    if (formData.photos.length < 5) {
-      alert('É obrigatório ter pelo menos 5 fotos ou vídeos guardados.');
+    if (formData.photos.length < 4) {
+      alert('É obrigatório ter pelo menos 4 fotos ou vídeos guardados.');
       return;
     }
 
@@ -727,7 +727,7 @@ export default function AnunciarPage() {
           <div>
             <h1 className="text-lg font-bold">Painel da Anunciante — Modelo 360</h1>
             <p className="text-xs text-zinc-400 mt-1">
-              Envie no mínimo 5 fotos ou vídeos únicos. Ative a geolocalização para os clientes encontrarem seu bairro com precisão.
+              Envie no mínimo 4 fotos ou vídeos únicos. Ative a geolocalização para os clientes encontrarem seu bairro com precisão.
             </p>
           </div>
 
@@ -735,16 +735,16 @@ export default function AnunciarPage() {
             <div className="space-y-4 bg-zinc-950 p-4 rounded-xl border border-zinc-800">
               <div className="flex justify-between items-center">
                 <h2 className="text-sm font-bold text-rose-500 uppercase tracking-wider">
-                  Fotos e Vídeos (Mínimo 5 obrigatórios)
+                  Fotos e Vídeos (Mínimo 4 obrigatórios)
                 </h2>
                 <span
                   className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-                    formData.photos.length >= 5
+                    formData.photos.length >= 4
                       ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
                       : 'bg-rose-950 text-rose-400 border border-rose-800'
                   }`}
                 >
-                  {formData.photos.length} / 5 enviados
+                  {formData.photos.length} / 4 enviados
                 </span>
               </div>
               <p className="text-xs text-zinc-400">Pode carregar fotos ou vídeos curtos de até 15 segundos.</p>
@@ -905,11 +905,11 @@ export default function AnunciarPage() {
                     onChange={(e) => setFormData({ ...formData, etnia: e.target.value })}
                     className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
                   >
-                    <option value="Latinas">Latinas</option>
-                    <option value="Brancas">Brancas</option>
-                    <option value="Pardas">Pardas</option>
-                    <option value="Negras">Negras</option>
-                    <option value="Orientais">Orientais</option>
+                    <option value="Branca">Branca</option>
+                    <option value="Parda">Parda</option>
+                    <option value="Negra">Negra</option>
+                    <option value="Latina">Latina</option>
+                    <option value="Oriental">Oriental</option>
                   </select>
                 </div>
 
@@ -920,9 +920,9 @@ export default function AnunciarPage() {
                     onChange={(e) => setFormData({ ...formData, corpo: e.target.value })}
                     className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
                   >
-                    <option value="Magro">Magro</option>
-                    <option value="Atlético">Atlético</option>
-                    <option value="Curvilíneo">Curvilíneo</option>
+                    <option value="Magra">Magra</option>
+                    <option value="Atlética">Atlética</option>
+                    <option value="Escort">Escort</option>
                     <option value="Plus Size">Plus Size</option>
                   </select>
                 </div>
@@ -934,9 +934,9 @@ export default function AnunciarPage() {
                     onChange={(e) => setFormData({ ...formData, estatura: e.target.value })}
                     className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
                   >
-                    <option value="Baixas">Baixas</option>
-                    <option value="Médias">Médias</option>
-                    <option value="Altas">Altas</option>
+                    <option value="Baixa">Baixa</option>
+                    <option value="Média">Média</option>
+                    <option value="Alta">Alta</option>
                   </select>
                 </div>
 
@@ -947,11 +947,11 @@ export default function AnunciarPage() {
                     onChange={(e) => setFormData({ ...formData, cabelo: e.target.value })}
                     className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white"
                   >
-                    <option value="Morenas">Morenas</option>
-                    <option value="Loiras">Loiras</option>
-                    <option value="Ruivas">Ruivas</option>
-                    <option value="Pretos">Pretos</option>
-                    <option value="Coloridos">Coloridos</option>
+                    <option value="Moreno">Moreno</option>
+                    <option value="Loiro">Loiro</option>
+                    <option value="Ruivo">Ruivo</option>
+                    <option value="Preto">Preto</option>
+                    <option value="Colorido">Colorido</option>
                   </select>
                 </div>
               </div>
